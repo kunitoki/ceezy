@@ -41,10 +41,8 @@ set (target_preloaded "")
 # On desktop the tests link the plugin core, exactly as the plugin's own
 # standalone does: the plugin sources, the YUP modules and the embedded
 # resources compile once and the tests see the real YupPlugin_* definitions.
-# Without the plugin (or on Emscripten, where only the header-only code is
-# tested) the tests compile the YUP modules they need themselves.
 set (target_uses_plugin_core OFF)
-if (BUILD_PLUGIN AND NOT YUP_PLATFORM_EMSCRIPTEN AND TARGET ${PLUGIN_TARGET}_shared)
+if (NOT YUP_PLATFORM_EMSCRIPTEN AND TARGET ${PLUGIN_TARGET}_shared)
     set (target_uses_plugin_core ON)
 endif()
 
@@ -100,8 +98,6 @@ yup_standalone_app (
         ${target_gtest_modules})
 
 # ==== Setup test sources
-# The plugin tests only exist when the plugin is built; the DSP tests cover the
-# shared sound engine and build everywhere.
 file (GLOB test_sources "${CMAKE_CURRENT_LIST_DIR}/test_*.cpp")
 list (APPEND test_sources "${CMAKE_CURRENT_LIST_DIR}/main.cpp")
 

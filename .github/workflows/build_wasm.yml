@@ -39,8 +39,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  BUILD_DIR: ${{ github.workspace }}/build/emscripten
   INSTALL_DEPS: >-
-    libasound2-dev libjack-jackd2-dev ladspa-sdk libcurl4-openssl-dev libfreetype6-dev
+    libwebkit2gtk-4.0-37 libasound2-dev libjack-jackd2-dev ladspa-sdk libcurl4-openssl-dev libfreetype6-dev
     libx11-dev libxcomposite-dev libxcursor-dev libxcursor-dev libxext-dev libxi-dev libxinerama-dev
     libxrandr-dev libxrender-dev libglu1-mesa-dev mesa-common-dev
   EM_VERSION: 4.0.21
@@ -49,10 +50,13 @@ jobs:
   build:
     # Branches of this repository are already built by the push event.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
     - name: Install Dependencies
-      run: sudo apt-get update && sudo apt-get install -y ${INSTALL_DEPS}
+      run: |
+        sudo apt-get update
+        read -ra packages <<< "$INSTALL_DEPS"
+        sudo apt-get install -y "${packages[@]}"
 
     - name: Checkout
       uses: actions/checkout@v7
@@ -70,7 +74,7 @@ jobs:
         version: ${{ env.EM_VERSION }}
 
     - name: Configure
-      run: emcmake cmake ${{ github.workspace }} -G "Ninja Multi-Config" -B ${{ runner.workspace }}/build
+      run: emcmake cmake -S . -G "Ninja Multi-Config" -B "$BUILD_DIR" -DBUILD_TESTS=OFF
 
     - name: Warm up Emscripten cache
       run: |
@@ -79,17 +83,17 @@ jobs:
 
     - name: Build Debug
       run: |
-        cmake --build ${{ runner.workspace }}/build --config Debug --target ${{ env.PROJECT_NAME }}_all
+        cmake --build "$BUILD_DIR" --config Debug --target "${PROJECT_NAME}_all"
 
     - name: Build Release
       run: |
-        cmake --build ${{ runner.workspace }}/build --config Release --target ${{ env.PROJECT_NAME }}_all
+        cmake --build "$BUILD_DIR" --config Release --target "${PROJECT_NAME}_all"
 
     - name: Package
       id: package
       run: |
-        BUILD_DIR="${{ runner.workspace }}/build" bash packaging/wasm/build_archive.sh Release
-        echo "archive=$(basename "$(ls dist/*-wasm.tar.gz | head -n1)")" >> "$GITHUB_OUTPUT"
+        bash packaging/wasm/build_archive.sh Release
+        echo "archive=$(basename dist/*-wasm.tar.gz)" >> "$GITHUB_OUTPUT"
 
     - name: Upload WASM archive
       uses: actions/upload-artifact@v7

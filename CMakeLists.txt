@@ -273,7 +273,7 @@ endif()
 # TESTING
 # =============================================================================
 
-if (BUILD_TESTS AND BUILD_PLUGIN AND NOT YUP_PLATFORM_MOBILE)
+if (BUILD_TESTS AND NOT YUP_PLATFORM_MOBILE)
     enable_testing()
     add_subdirectory (tests)
     message (STATUS "Building test suite")
