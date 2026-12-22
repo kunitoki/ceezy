@@ -38,13 +38,13 @@ CeezyEditor::CeezyEditor (CeezyPlugin& processorToEdit)
     document.setModel ("params", parameters);
 
     document.setAction ("key", [this] (const yup::Array<yup::var>& arguments)
-                        {
+    {
         if (arguments.size() == 2)
             processor.getPanel().keyChanged (arguments[0].toString(), static_cast<int> (arguments[1]) != 0);
     });
 
     document.setAction ("note", [this] (const yup::Array<yup::var>& arguments)
-                        {
+    {
         if (arguments.size() == 2)
             processor.playNote (static_cast<int> (arguments[0]), static_cast<int> (arguments[1]) != 0);
     });
