@@ -18,7 +18,7 @@
 as a standalone instrument or load it in your DAW. Its 3D front panel flips
 between the original-style controls and a hands-on performance view.
 
-> Formats: **CLAP · VST3 · AU · AUv3 · LV2 · AAX · Standalone**
+> Formats: **CLAP · VST3 · AU · AUv3 · LV2 · Standalone · AAX (optional)**
 
 ![ceezy's main panel with its LCD, tone controls and playable keyboard](assets/screen-main.png)
 
@@ -73,9 +73,14 @@ The first build downloads the dependencies. Choose a target for the second comma
 | `ceezy_standalone_plugin` | Just the instrument you can play without a DAW |
 | `ceezy_vst3_plugin` | The VST3 plugin |
 | `ceezy_clap_plugin` | The CLAP plugin |
+| `ceezy_au_plugin` | The Audio Unit (AU) plugin for macOS |
+| `ceezy_auv3_plugin` | The Audio Unit v3 (AUv3) app extension |
+| `ceezy_lv2_plugin` | The LV2 plugin |
+| `ceezy_aax_plugin` | The optional AAX plugin for Pro Tools |
 
 > [!NOTE]
-> Available formats depend on the platform. AAX requires the Avid SDK.
+> All formats except AAX are enabled by default on supported platforms.
+> To enable AAX, add `-DYUP_AAX_SDK_ROOT=/path/to/AAX_SDK` to the first CMake command.
 > On Android, keep `-DBUILD_APP=OFF` so the APK opens the instrument.
 
 ## Project layout
