@@ -83,7 +83,7 @@ jobs:
 
         # Capture coverage data (the .gcda files live next to the object files
         # under the build tree, not under tests/Debug).
-        lcov --directory "$BUILD_DIR" --capture --gcov-tool gcov-12 \
+        lcov --directory "$BUILD_DIR" --capture \
           --output-file coverage/coverage.info
 
         # Remove unwanted files from coverage
