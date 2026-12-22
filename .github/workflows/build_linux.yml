@@ -39,9 +39,10 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  BUILD_DIR: ${{ github.workspace }}/build/linux
   SCCACHE_GHA_ENABLED: "true"
   INSTALL_DEPS: >-
-    libasound2-dev libjack-jackd2-dev ladspa-sdk libcurl4-openssl-dev libfreetype6-dev
+    libwebkit2gtk-4.0-37 libasound2-dev libjack-jackd2-dev ladspa-sdk libcurl4-openssl-dev libfreetype6-dev
     libx11-dev libxcomposite-dev libxcursor-dev libxcursor-dev libxext-dev libxi-dev libxinerama-dev
     libxrandr-dev libxrender-dev libxfixes-dev libxss-dev libxtst-dev libxkbcommon-dev
     libglu1-mesa-dev libegl1-mesa-dev mesa-common-dev libgl1-mesa-dri mesa-utils xvfb glibc-tools
@@ -52,10 +53,13 @@ jobs:
   build:
     # Branches of this repository are already built by the push event.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     steps:
     - name: Install Dependencies
-      run: sudo apt-get update && sudo apt-get install -y ${INSTALL_DEPS}
+      run: |
+        sudo apt-get update
+        read -ra packages <<< "$INSTALL_DEPS"
+        sudo apt-get install -y "${packages[@]}"
 
     - name: Checkout
       uses: actions/checkout@v7
@@ -72,26 +76,26 @@ jobs:
 
     # The plugins are not installed into the user folders of the runner.
     - name: Configure
-      run: cmake ${{ github.workspace }} -G "Ninja Multi-Config" -B ${{ runner.workspace }}/build -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DPLUGIN_COPY_AFTER_BUILD=OFF
+      run: cmake -S . -G "Ninja Multi-Config" -B "$BUILD_DIR" -DCMAKE_C_COMPILER_LAUNCHER=sccache -DCMAKE_CXX_COMPILER_LAUNCHER=sccache -DPLUGIN_COPY_AFTER_BUILD=OFF
 
     - name: Build Debug
-      run: cmake --build ${{ runner.workspace }}/build --config Debug --target ${{ env.PROJECT_NAME }}_all
+      run: cmake --build "$BUILD_DIR" --config Debug --target "${PROJECT_NAME}_all"
 
     - name: Test
       run: |
-        cmake --build ${{ runner.workspace }}/build --config Debug --target ${{ env.PROJECT_NAME }}_tests
-        xvfb-run -a ctest --test-dir ${{ runner.workspace }}/build/tests -C Debug --output-on-failure
+        cmake --build "$BUILD_DIR" --config Debug --target "${PROJECT_NAME}_tests"
+        xvfb-run -a ctest --test-dir "$BUILD_DIR/tests" -C Debug --output-on-failure
 
     - name: Build Release
-      run: cmake --build ${{ runner.workspace }}/build --config Release --target ${{ env.PROJECT_NAME }}_all
+      run: cmake --build "$BUILD_DIR" --config Release --target "${PROJECT_NAME}_all"
 
     - name: Package
       id: package
       run: |
-        BUILD_DIR="${{ runner.workspace }}/build" bash packaging/linux/build_archive.sh Release
-        BUILD_DIR="${{ runner.workspace }}/build" bash packaging/linux/build_deb.sh Release
-        echo "archive=$(basename "$(ls dist/*.tar.gz | head -n1)")" >> "$GITHUB_OUTPUT"
-        echo "deb=$(basename "$(ls dist/*.deb | head -n1)")" >> "$GITHUB_OUTPUT"
+        bash packaging/linux/build_archive.sh Release
+        bash packaging/linux/build_deb.sh Release
+        echo "archive=$(basename dist/*.tar.gz)" >> "$GITHUB_OUTPUT"
+        echo "deb=$(basename dist/*.deb)" >> "$GITHUB_OUTPUT"
 
     - name: Upload archive
       uses: actions/upload-artifact@v7

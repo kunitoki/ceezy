@@ -113,9 +113,7 @@ endif()
 
 target_include_directories (${target_name} PRIVATE
     "${CMAKE_CURRENT_LIST_DIR}"
-    "${CMAKE_CURRENT_LIST_DIR}/../source/app"
-    "${CMAKE_CURRENT_LIST_DIR}/../source/plugin"
-    "${CMAKE_CURRENT_LIST_DIR}/../source/shared")
+    "${CMAKE_CURRENT_LIST_DIR}/../source")
 target_sources (${target_name} PRIVATE ${test_sources})
 source_group (TREE ${CMAKE_CURRENT_LIST_DIR}/ FILES ${test_sources})
 

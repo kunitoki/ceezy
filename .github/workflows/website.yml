@@ -23,11 +23,16 @@ concurrency:
 jobs:
   build:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v7
+
+      - name: Install Cmajor runtime dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.0-37 libasound2 libjack-jackd2-0
 
       - uses: mymindstorm/setup-emsdk@v16
         with:
